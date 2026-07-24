@@ -14,13 +14,17 @@ __pycache__/
 .idea/
 *.swp
 *.swo
+.claude/
 
-# Données lourdes (climat, sorties du pipeline)
+# Données lourdes (climat, sorties du pipeline, rasters, modèles)
 /data/climate/
-/outputs/
+*.tif
+*.pkl
+outputs/
 
 # Logs (régénérés à chaque run)
-logs/*.log
+logs/
+*.log
 
 # LaTeX temporaires
 rapport/*.aux

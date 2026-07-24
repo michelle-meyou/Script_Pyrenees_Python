@@ -22,10 +22,10 @@
 #SBATCH --cpus-per-task=1
 #SBATCH --partition=normal
 #SBATCH --mail-type=END,FAIL
-#SBATCH --mail-user=meyoumichelle9@gmail.com
+#SBATCH --mail-user=CHANGE_ME@example.com
 
 # -- Configuration (adapter a votre environnement) ---------------------------
-PROJECT_DIR="${PROJECT_DIR:-/home/spinel/Script_Pyrenees_Python}"
+PROJECT_DIR="${PROJECT_DIR:?Definir PROJECT_DIR (chemin vers le repo cloné)}"
 CONDA_ENV="${CONDA_ENV:-ml_gpu_noemie_ecological_mod_env}"
 SPECIES_CSV="${1:-config/species_list.csv}"
 CONFIG="${CONFIG:-config/config.yaml}"
