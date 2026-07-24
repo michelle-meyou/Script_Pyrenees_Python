@@ -109,7 +109,7 @@ Chaque tâche du job array traite une espèce indépendamment. Variables à déf
 
 ## Performances
 
-Analyse et optimisation détaillées dans `rapport/rapport_stage.pdf`.
+Analyse et optimisation détaillées dans `rapport/Rapport_Stage_M1chps_Michelle_Meyou.pdf`.
 
 **Réduction de la grille GBM.** Le grid-search GBM représentait ~80 % du temps de calcul par loop (18 min sur 27). La grille exhaustive (3 valeurs × 5 hyperparamètres = 243 combinaisons) a été réduite à 2 valeurs par paramètre (bornes extrêmes uniquement), soit 32 combinaisons — un gain de **×5** sur le temps GBM (18 min → 3 min 51 s par loop), pour un impact négligeable sur le score de performance (< 0,005).
 
