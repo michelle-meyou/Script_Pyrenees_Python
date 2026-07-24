@@ -1,0 +1,180 @@
+===============================================================================
+  PIPELINE SDM PYRENEES - VERSION PYTHON
+  Projet ANTICI'PYR - Migration du pipeline R vers Python
+===============================================================================
+
+  Contact  : Michelle MEYOU - Master CHPS / Espace-Dev (UMR 228)
+  Machine  : version testee sur Mac Studio (Apple M2 Max, 12 coeurs, 64 Go)
+
+
+-------------------------------------------------------------------------------
+1. CE QUE CONTIENT CE DOSSIER
+-------------------------------------------------------------------------------
+
+  config/         config.yaml (parametres du run) + species_list.csv
+  src/            les 8 modules du pipeline
+  tests/          tests unitaires (pytest)
+  data/           VIDE - a remplir (voir section 3 -- donnees d'ENTREE)
+  logs/           VIDE - se remplit automatiquement (1 fichier .log par espece)
+  outputs/        VIDE - a remplir aussi si vous avez deja les rasters decoupes
+                  (voir section 3), sinon se remplit automatiquement
+
+  run_species.py    execution d'UNE espece
+  run_parallel.py   execution de PLUSIEURS especes en parallele
+  run_slurm.sh      deploiement sur cluster HPC (non utilise sur Mac)
+  environment.yml   liste des dependances
+
+
+-------------------------------------------------------------------------------
+2. INSTALLATION (une seule fois, ~10 minutes)
+-------------------------------------------------------------------------------
+
+  Ouvrir le Terminal, se placer dans le dossier :
+
+      cd /chemin/vers/Script_Pyrenees_Python
+
+  Creer l'environnement :
+
+      conda env create -f environment.yml
+
+  L'activer (a refaire a chaque nouvelle session de Terminal) :
+
+      conda activate anticipyr
+
+  Verifier que tout est en place :
+
+      python3 -c "import rasterio, geopandas, sklearn, pygam, elapid; print('OK')"
+
+  Si cette commande affiche OK, l'installation est reussie.
+
+
+-------------------------------------------------------------------------------
+3. DONNEES A PLACER -- vous avez deja tous ces fichiers
+-------------------------------------------------------------------------------
+
+  ATTENTION : deux dossiers de destination differents selon le fichier.
+  Le code va chercher chacun d'eux a un endroit precis -- se tromper de
+  dossier fait planter le pipeline des le depart.
+
+  Dans data/ (donnees de reference, jamais recalculees) :
+
+      data/polygon_PYRENEES.shp   (+ .shx, .dbf, .prj, .cpg, .qmd)
+      data/ATLAS_OF_PYRENEAN_FLORA_-_ENDEMIC.xlsx
+
+  Dans outputs/ (produits du decoupage climatique -- vous les avez deja
+  depuis le script R ou un run precedent ; les y placer evite un
+  telechargement WorldClim de ~3.5 Go et un re-decoupage) :
+
+      outputs/layers_cut_current_1km.tif
+      outputs/future_median_layers_1km/          (16 rasters : 4 SSP x 4 periodes)
+
+  Si l'un de ces deux fichiers/dossiers est absent de outputs/, le pipeline
+  le regenere automatiquement au premier lancement a partir des donnees
+  brutes WorldClim (a placer alors dans data/climate/) -- mais c'est plus
+  long et plus gourmand en memoire. Puisque vous avez deja les rasters
+  decoupes, ce n'est pas necessaire : placez-les directement dans outputs/.
+
+  IMPORTANT : les rasters doivent etre DECOUPES sur les Pyrenees
+  (~639 x 189 pixels). Les versions globales WorldClim (43200 x 21600) ne
+  fonctionnent pas directement en entree et saturent la memoire.
+
+  Les occurrences (GBIF / iNaturalist) sont telechargees automatiquement
+  par le pipeline, il n'y a rien a preparer pour celles-ci.
+
+
+-------------------------------------------------------------------------------
+4. PREMIER TEST (a faire en premier - environ 1 heure)
+-------------------------------------------------------------------------------
+
+  Une fois les fichiers de la section 3 en place, lancer une espece rare,
+  rapide a traiter :
+
+      python3 run_species.py "Delphinium montanum"
+
+  Resultats attendus dans :   outputs/Delphinium_montanum/
+  Journal d'execution dans :  logs/Delphinium_montanum.log
+
+  Si cette execution se termine sans erreur, le pipeline fonctionne.
+
+
+-------------------------------------------------------------------------------
+5. EXECUTION COMPLETE (les 59 especes)
+-------------------------------------------------------------------------------
+
+      python3 run_parallel.py
+
+  Sur Mac Apple Silicon, le nombre de workers par defaut est deja adapte
+  automatiquement (8, calibre sur les coeurs "performance" d'un Mac Studio
+  M2 Max) -- inutile de preciser --n_jobs. Vous pouvez neanmoins le forcer :
+
+      python3 run_parallel.py --n_jobs 8
+
+  Duree estimee : environ 10 a 11 heures.
+  Il est possible de fermer le couvercle / laisser tourner la nuit,
+  mais il ne faut pas mettre le Mac en veille (voir astuce caffeinate,
+  section 7).
+
+  Autres options utiles :
+
+      python3 run_parallel.py --subset 5               (5 premieres especes)
+      python3 run_parallel.py --dry-run                 (affiche sans lancer)
+      python3 run_parallel.py --resume                  (reprendre apres coupure)
+      python3 run_parallel.py --n_jobs 4                 (reduire la charge)
+
+  REPRISE APRES COUPURE
+  ---------------------
+  Le pipeline est idempotent : si l'execution est interrompue (coupure,
+  fermeture du Terminal, redemarrage), il suffit de relancer avec --resume.
+  Les especes deja traitees avec succes sont ignorees, rien n'est recalcule.
+
+
+-------------------------------------------------------------------------------
+6. OU TROUVER LES RESULTATS
+-------------------------------------------------------------------------------
+
+  outputs/<Nom_espece>/     un dossier isole par espece :
+                            cartes de suitabilite (continues et binaires),
+                            modeles, courbes de reponse, metriques
+
+  pipeline_results.csv      recapitulatif de toutes les especes traitees
+                            (statut, duree). Mis a jour au fil de l'eau.
+
+  logs/<Nom_espece>.log     journal detaille, utile en cas de probleme
+
+
+-------------------------------------------------------------------------------
+7. PROBLEMES CONNUS SUR macOS
+-------------------------------------------------------------------------------
+
+  * "conda: command not found"
+    -> Conda n'est pas installe ou pas initialise.
+       Installer Miniconda (version Apple Silicon / arm64).
+
+  * Erreur a l'installation de rasterio / geopandas / gdal
+    -> Toujours passer par conda (canal conda-forge), jamais par pip seul :
+           conda install -c conda-forge rasterio geopandas
+
+  * Le Mac se met en veille pendant un run long
+    -> Lancer avec la commande caffeinate :
+           caffeinate -i python3 run_parallel.py --n_jobs 8
+
+  * Execution tres lente ou machine saturee
+    -> Reduire le nombre de coeurs : --n_jobs 4
+
+  * "layers_cut_current_1km.tif introuvable" au premier lancement
+    -> Vous n'avez pas encore place le raster decoupe dans outputs/
+       (voir section 3). Verifiez le chemin exact : outputs/ et non data/.
+
+
+-------------------------------------------------------------------------------
+8. EN CAS DE BLOCAGE
+-------------------------------------------------------------------------------
+
+  Transmettre :
+    - la commande exacte lancee
+    - le message d'erreur complet affiche dans le Terminal
+    - le fichier logs/<Nom_espece>.log correspondant
+
+  Ces trois elements suffisent generalement a identifier le probleme.
+
+===============================================================================

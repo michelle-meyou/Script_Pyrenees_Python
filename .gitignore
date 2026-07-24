@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.eggs/
+
+# Environnements
+.venv/
+*.conda/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Données lourdes (climat, sorties du pipeline)
+/data/climate/
+/outputs/
+
+# Logs (régénérés à chaque run)
+logs/*.log
+
+# LaTeX temporaires
+rapport/*.aux
+rapport/*.log
+rapport/*.lof
+rapport/*.lot
+rapport/*.out
+rapport/*.toc
+rapport/*.synctex.gz
+rapport/*.fls
+rapport/*.fdb_latexmk
+
+# pytest
+.pytest_cache/
+
+# OS
+.DS_Store
+Thumbs.db
+.Rhistory
+
+# Fichiers de session
+*.RData

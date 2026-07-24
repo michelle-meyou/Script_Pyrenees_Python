@@ -1,0 +1,91 @@
+run:
+  mode: "test"              # "test" | "subset" | "full"
+  test_species: ["Ramonda myconi"]
+  subset_n: 5               # nombre d'espèces en mode "subset"
+  n_jobs: 1                  # 1 = séquentiel ; >1 = parallèle (étape ultérieure)
+
+paths:
+  study_area_shp: "data/polygon_PYRENEES.shp"
+  atlas_xlsx: "data/ATLAS_OF_PYRENEAN_FLORA_-_ENDEMIC.xlsx"
+  species_list_csv: "config/species_list.csv"
+  climate_dir: "data/climate"
+  output_dir: "outputs"
+  log_dir: "logs"
+
+study_area:
+  bounds_inat: [41.82, -2.03, 43.39, 3.29]   # bounding box iNaturalist (R l.~70)
+
+occurrences:
+  gbif_uncertainty_max_m: 1000
+  gbif_year_min: 1970
+  gbif_max_offset: 99000        # plafond pagination GBIF (limite API = 100 000)
+  inat_quality: "research"
+  inat_positional_accuracy_max_m: 1000
+  inat_request_delay_s: 5
+
+environment:
+  worldclim_var: "bio"
+  worldclim_res: 0.5          # arc-min
+  resolution_label: "1km"
+  gcm_models:
+    - "ACCESS-CM2"
+    - "CMCC-ESM2"
+    - "EC-Earth3-Veg"
+    - "UKESM1-0-LL"
+    - "GISS-E2-1-G"
+    - "INM-CM5-0"
+    - "IPSL-CM6A-LR"
+    - "MIROC6"
+    - "MPI-ESM1-2-HR"
+    - "MRI-ESM2-0"
+    - "BCC-CSM2-MR"
+  ssps: ["126", "245", "370", "585"]
+  periods: ["2030", "2050", "2070", "2090"]
+
+variable_selection:
+  correlation_threshold: 0.8
+  # Ranking de priorité décroissante (script R l.570) :
+  # quand deux variables sont corrélées (>0.8), on garde celle avec le rang le plus haut.
+  ranking:
+    - "bio5"
+    - "bio6"
+    - "bio7"
+    - "bio15"
+    - "bio10"
+    - "bio18"
+    - "bio11"
+    - "bio13"
+    - "bio14"
+    - "bio16"
+    - "bio17"
+    - "bio4"
+    - "bio8"
+    - "bio9"
+    - "bio19"
+    - "bio3"
+    - "bio2"
+  # Cas spécial bio_1/bio_12 corrélés (R utilise readline() — automatisé ici)
+  prefer_bio1_over_bio12: true
+
+modeling:
+  n_loops: 10                 # répétitions par espèce (R l.1145)
+  n_occ_min: 10               # occurrences minimum après nettoyage (0 = désactivé)
+  block_size: 79785           # taille de bloc spatial en m (R l.1148)
+  cv_k: 4
+  cv_selection: "random"
+  cv_iteration: 1000
+  seed: 123
+  metrics: ["Sensitivity", "Boyce_Index", "AUC_PR"]
+  algorithms: ["GBM", "MXT", "RF", "GAM", "GLM"]
+  boyce_threshold_ensemble: 0.5
+
+  gbm_grid:
+    n_trees: [100, 500]
+    interaction_depth: [1, 3]
+    shrinkage: [0.01, 0.1]
+    n_minobsinnode: [5, 15]
+    bag_fraction: [0.4, 0.6]
+
+logging:
+  level: "INFO"
+  per_species_file: true
