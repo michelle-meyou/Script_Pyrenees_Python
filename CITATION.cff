@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ANTICI'PYR — Pyrenees SDM Pipeline (Python)"
+type: software
+authors:
+  - family-names: Meyou
+    given-names: Michelle
+    affiliation: "Master CHPS / Espace-Dev (UMR 228)"
+license: MIT
+date-released: 2026-07-24
+repository-code: "https://github.com/michelle-meyou/Script_Pyrenees_Python"
+abstract: >
+  Python translation of the original R pipeline for species distribution
+  modelling (SDM) of endemic Pyrenean plant species, adapted for parallel
+  and HPC (SLURM) execution.
+preferred-citation:
+  type: article
+  title: >
+    Projecting spatiotemporal bioclimatic niche dynamics of endemic
+    Pyrenean plant species under climate change: how much will we lose?
+  authors:
+    - family-names: Collette
+      given-names: N.
+    - family-names: Pinel
+      given-names: S.
+    - family-names: Delorme-Hinoux
+      given-names: V.
+    - family-names: Bertrand
+      given-names: J. A. M.
+  journal: Ecography
+  year: 2025
+  doi: "10.1002/ecog.08067"
