@@ -123,7 +123,7 @@ Analyse et optimisation détaillées dans `rapport/Rapport_Stage_M1chps_Michelle
 | Efficacité | 96 % |
 | Écart de charge max/min | < 10 % |
 
-Un run réel des 59 espèces (Mac Studio M2 Max, 8 workers) a confirmé cet ordre de grandeur : **~10-11 h**, 55/59 espèces `OK` au premier passage, les 4 échecs restants (rate-limit GBIF, taxon key GBIF trop large) corrigés en session suivante pour atteindre 59/59 (voir `docs/RAPPORT_FIX.md`).
+Un run réel des 59 espèces ((Intel® Core™ i9-10900, 10 cœurs physiques, 20 threads, Ubuntu Linux),8 workers) a confirmé cet ordre de grandeur : **~10-11 h**, 55/59 espèces `OK` au premier passage, les 4 échecs restants (rate-limit GBIF, taxon key GBIF trop large) corrigés en session suivante pour atteindre 59/59 (voir `docs/RAPPORT_FIX.md`).
 
 ## Reproductibilité
 
